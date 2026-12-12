@@ -1,67 +1,52 @@
 # Backup View — visualizador de backup da BFMiDi
 
 Página **standalone** (abre por duplo-clique, `file://`, sem servidor e sem
-internet) que lê um backup do editor (`bfmidi-backup-*.json`, v2 ou v3) e mostra
-num relance como cada preset está configurado. Nada sai do navegador.
+internet) que lê um backup do editor (`bfmidi-backup-*.json`, v2 ou v3) ou o
+texto do `/log` / `/diag` salvo da controladora (`.txt`). Nada sai do navegador.
+**Só leitura**: quem edita é o editor.
 
-## Uso
+## Uso (remodelagem de 12/dez/2026)
 
-1. Abra `index.html` (duplo-clique).
-2. Clique em **ABRIR BACKUP** (ou arraste o `.json` pra página). Ele abre no
-   preset do início automático do backup (ou no primeiro que existir).
-3. A tela é uma só, no visual do console do editor:
-   - **Console** — mostrador `A1 / SET BANK` + teclas 1..6 (1..4 nas placas de
-     4 foots). A tecla escolhe o preset do banco; clicar no mostrador (ou nas
-     setas ‹ › que aparecem no hover, ou ← → no teclado) troca de banco entre
-     os que o backup traz. Teclas 1..6 do teclado também escolhem o preset.
-   - **MODELO** — placa do `global_config` (nome antigo é traduzido pro atual,
-     ex. `BFMIDI-3 8SW+` → `BFMIDI-S3 8SW+`), família e chip.
-   - **PRINCIPAL** — o header do preset no desenho do card do editor: PC
-     principal (com o nome amigável quando o pedal tem), CANAL (`OFF` = não
-     envia) e o botão EXTRAS com a contagem; clicar abre a lista dos envios
-     extras (PC/CC, `EXP` no valor 128). Fica à direita do MODELO e desce pra
-     uma linha própria em telas estreitas. Embaixo do canal (ou ao lado, com o
-     card largo) vem o aparelho que o MODO AMIGÁVEL põe naquele canal, ou
-     `SEM APARELHO`.
-   - **MODO AMIGÁVEL** — faixa com um chip por canal que tem aparelho
-     (`CH 1 · VALETON GP-5`, USER 1/2/3 com o nome dado pelo usuário); o canal do
-     PC do preset na tela fica aceso. Backup com o pedal único antigo
-     (`match_mode`) mostra `TODOS OS CANAIS`; sem aparelho nenhum, `NENHUM
-     APARELHO`. É config global: a mesma em todos os presets.
-   - **Cabeçalho do preset** — tag, nome, ATIVO/DESATIVADO, aviso de banco
-     desligado e, com layer 2, o chip DUAL LAYER e o seletor LAYER 1 / LAYER 2.
-   - **Um card por footswitch** (1-2-3 à esquerda, 4-5-6 à direita), em dois
-     andares. Em cima: número, barra na cor do LED, o tile no estado em que o
-     SW nasce na chamada do preset, o MODO em letra grande (encolhe até caber
-     quando o nome é longo, ex. MOMENTARY) e as opções. Embaixo, numa linha só,
-     a 1ª mensagem MIDI: `CC : 42 - NOME AMIGÁVEL` (ou `- CANAL n` quando não
-     há nome; `+N` quando há mais mensagens — a lista completa fica no tooltip
-     do card). Opções do modo: LED (anel com as cores dos 3
-     pixels), DISPARA (na chamada), COMEÇA (ligado), INVERTE (LED) — acesas em
-     laranja quando ligadas. Outros modos mostram as opções deles (LEMBRA,
-     3 CORES, SYNC, ON/OFF…).
-   - **Log de boot do pedal** — a chave `boot_log` (editor/firmware 13.7+), com
-     o chip `RESET: …` vermelho (e já aberto) quando foi BROWNOUT, PANIC ou
-     watchdog.
+Abra `index.html`, clique em **ABRIR BACKUP** (ou arraste o arquivo). A página
+abre no **Resumo**. À esquerda (no celular, na barra de baixo) ficam as 5 áreas:
 
-Os nomes de CC/PC seguem o MODO AMIGÁVEL do backup (global ou por canal no
-MULTIPLE MODE), inclusive USER 1/2/3, comandos especiais (128+), NRPN do Kemper
-(200–321) e parâmetros internos da GP-5 (400+).
+| Área | O que mostra |
+|---|---|
+| **Resumo** | Um cartão por pergunta: Saúde (veredito e a causa), Presets (quantos com conflito, agrupados pelo problema), Controladora (modelo, firmware e modo amigável), Arquivo e Última mudança. **COPIAR RESUMO** põe tudo em texto para mandar ao suporte. |
+| **Presets** | Um seletor só (bancos, presets 1..6, com um ponto na cor da gravidade onde há conflito; layer 1/2 no cabeçalho) e três abas: **Visão geral** (o que sai na chamada — PC, canal com o aparelho e os extras à vista — e os footswitches; tocar num FS abre tudo o que ele manda em cada gesto), **MIDI** (a tabela do que sai na chamada, na ordem, e os gestos de cada FS — o antigo MONITOR) e **Conflitos** (o assistente de conflitos, ver abaixo). |
+| **Controladora** | A config global, só leitura, nos grupos do menu do editor: Hardware, Modo amigável (canais, perfis, aparelhos personalizados), Footswitches (FS GLOBAL, externos, pedal de expressão), Bancos (ligados, início automático, chamada de presets, combos), LEDs, Tela, Tempos e MIDI, Imagens e ícones (galeria com os presets que usam cada uma) e Todas as chaves. Substituiu o `index_completo.html`. |
+| **Saúde** | Um veredito só, juntando a chave `status` (na hora do backup) e a BLACKBOX do log (desde que ligou): a causa mais provável primeiro (o motivo do último reinício, lido do log de boot, e os diagnósticos graves), as perguntas (memória, Wi-Fi, travou, footswitches, sinal, memória de presets, erros) e, recolhidos, **Detalhes técnicos** (o antigo LOG VIEW avançado), o log de boot e os relatórios de aparelho USB. |
+| **Histórico** | Os últimos movimentos, do mais novo ao mais antigo, com filtro por tipo e origem; tocar num movimento de preset abre o preset. |
 
-A versão anterior — abas GLOBAIS/PRESETS, prévia de tela, edição do
-`global_config` e EXPORTAR — ficou em **`index_completo.html`** (mesmo
-`data.js`), sem manutenção.
+Arquivo só de log (`.txt`) deixa ativas só Resumo e Saúde.
 
-`demos/` tem dois backups reais pra testar.
+**Rotas** no `#` da URL, para o suporte mandar um link: `#resumo`,
+`#presets/A3/midi`, `#presets/B1/conflitos`, `#controladora/bancos`, `#saude`,
+`#historico`. Uma rota aberta antes do arquivo vale assim que ele é carregado.
+
+**Teclado**: `←` `→` banco, `1`..`6` preset, `V` `M` `C` abas, `Alt`+`1`..`5`
+áreas, `?` a janela de atalhos.
+
+**Gravidade** — uma escala só na página toda: **OK** (verde), **CONFERIR**
+(azul; pode ser de propósito), **ATENÇÃO** (âmbar) e **PROBLEMA** (vermelho).
+
+Os nomes de CC/PC seguem o MODO AMIGÁVEL do backup (global ou por canal),
+inclusive USER 1/2/3, comandos especiais (128+), NRPN do Kemper (200–321) e
+parâmetros internos da GP-5 (400+).
+
+`demos/` tem dois backups reais pra testar (nunca publicar).
 
 ## Arquivos
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | A página inteira (HTML + CSS + JS). Tabelas do firmware/editor copiadas à mão: paleta de display, modelos, `SW_MODE_IDS`, `MATCH_MODE_OPTIONS` (nomes) e `MATCH_MODE_PEDAL`. |
-| `index_completo.html` | A versão anterior, com globais, presets detalhados e edição. |
+| `index.html` | A página inteira (HTML + CSS + JS). Tabelas do firmware/editor copiadas à mão: paleta de display, modelos, `SW_MODE_IDS`, `MATCH_MODE_OPTIONS` (nomes) e `MATCH_MODE_PEDAL`, e as ações da chamada de presets (`PC_ACTIONS`, append-only como no firmware). |
 | `data.js` | **GERADO** por `build.mjs`: os ícones compilados (`webApp/icons/sw/`) em base64 + `PC_LABELS`/`CC_LABELS` (`webApp/pedal_labels.js`) + Kemper NRPN + GP-5. |
 | `build.mjs` | Regenera `data.js`. Rodar na raiz do repo: `node "Backup View/build.mjs"`. |
+
+A versão antiga com edição e EXPORTAR do `global_config` (`index_completo.html`)
+saiu da pasta em 12/dez/2026: está em `output/backup_view_backup/2026-12-12/`,
+junto com a página de antes da remodelagem.
 
 ## Quando regenerar / atualizar
 
@@ -74,38 +59,29 @@ A versão anterior — abas GLOBAIS/PRESETS, prévia de tela, edição do
 
 A composição do tile é um porte simplificado do `icon_tile_render`.
 
-## Visual
+## Visual (remodelagem de 12/dez/2026)
 
-O desenho segue uma imagem de referência do usuário feita a **1728 px** de
-largura (fundo azul-escuro com brilho laranja nos cantos, card MODELO com borda
-laranja, etc.). Pra manter a proporção em qualquer tela, **todo tamanho é em
-`rem`** e o `html` tem `font-size: clamp(11px, 100vw / 108, 16px)` — 16 px a
-1728 px, encolhendo junto com a janela até 11 px. Abaixo de 1240 px o card
-PRINCIPAL desce pra uma linha própria e os SWs viram uma coluna só (os dois no
-mesmo ponto, para a lista manter a grade 2×3 da referência num notebook de
-1280), abaixo de 720 px entra o layout de celular e abaixo de 600 px as opções
-de cada SW descem para baixo do texto. O pedal desenhado no card MODELO
-(`deviceSvg`) é **ilustração decorativa em SVG**, não foto do produto; o texto
-impresso nele sai do nome da placa.
+A pele é a do **DESIGN_SYSTEM** (`DESIGN_SYSTEM/DESIGN_SYSTEM.md`, tema escuro):
+os tokens `--bfx-*` estão **copiados** no topo do `<style>` (a página abre por
+`file://`, sem internet, então não liga no `bfx.css`) — mudou um token lá,
+atualize aqui. Fundo quase preto com o refletor azul e o grão, cartões de vidro
+com a aresta clara em cima, item escolhido **aceso** (aro de 1 px + banho
+azul), azul **cheio** só no ABRIR BACKUP. Escadas fixas: raio 28/20/16/12/999,
+letra 12/14/16/20. Peças: cartão (`card()`), seção recolhível (`fold()`, a
+escolha vale até abrir outro arquivo), ficha, selo de gravidade (`sevPill`),
+segmentado, abas, chave/valor (`kvList`), tabela, item de diagnóstico (o
+mesmo em Saúde e Conflitos) e número grande. Cor de dado (LED, paleta do
+display, fases do loop) continua colorida; cor de estado só na escala de
+gravidade.
 
-**Refino de 25/set/2026** (mesma composição, mais robusta):
-- **Piso de 11 px** em todo texto pequeno (`max(11px, …rem)`): com o rem a
-  11 px, rótulos como DISPARA/LED chegavam a 7,5 px. Por isso os tiles de
-  opção têm largura mínima de 61 px, e a linha MIDI cabe em até 2 linhas, com
-  o `+N` colado à reticência (`fitMidi`, que corta o texto em JS).
-- A linha de cima tem **altura igual** nos três cards e abrir EXTRAS só aumenta
-  o PRINCIPAL. O nome da placa encolhe pelo número de letras (`--len`) até
-  caber inteiro.
-- Cores puxadas para o **azul-ardósia** da referência; bordas com luz vinda do
-  topo, menos no MODELO, cuja moldura laranja é mais acesa nos cantos superior
-  esquerdo e inferior direito.
-- O topo fica numa linha só a partir de 900 px (nome do arquivo com
-  reticência) e deixa de ser fixo no celular.
-- Estados distintos: tecla **tracejada** = slot fora do backup, **hachurada** =
-  preset desativado. O chip do cabeçalho virou **DUAL LAYER** (o termo do
-  editor), e placa fora do catálogo mostra `CHIP ?`.
-- Teclado: foco visível em tudo, foco preservado a cada troca de preset,
-  `aria-pressed`/`aria-expanded` nos controles.
+Layout: menu à esquerda a partir de 900 px; abaixo disso, barra fixa embaixo
+com as 5 áreas e o seletor de preset preso no alto (os bancos fora do backup
+somem). Conferido a 1440, 1024, 768 e 390 px com os dois backups de `demos/`
+e um backup real com log: nenhuma área passa da largura da tela.
+
+> As seções LOG VIEW, MONITOR e CONFLITOS abaixo são o registro de quando cada um
+> era um botão no topo. Desde a remodelagem de 12/dez/2026 eles são, nessa ordem,
+> Saúde › Detalhes técnicos, Presets › MIDI e Presets › Conflitos; a lógica não mudou.
 
 ## LOG VIEW (06/nov/2026)
 
@@ -175,3 +151,40 @@ o `swBankSendPcLogical` o manda (`monPcSeq`): CC0 = banco e PC; no Kemper CC0 = 
 e PC; na GP-5/GP-50 só o CC0 com o número. Fora do mapa: LIVE CC dos perfis e a pausa por canal.
 Um slot/seção em PC(NB) (tipo 2, 26/nov/2026) sai só com o PC cru, sem Bank Select. No SINGLE
 o programa de um slot em PC é o `val` (o `num` não é usado).
+
+## CONFLITOS (12/dez/2026)
+
+Botão **CONFLITOS** no topo, ao lado do MONITOR: um assistente que lê cada preset e aponta o
+que provavelmente está errado. No alto, o resumo do backup inteiro (quantos presets têm
+provável erro ou atenção, com um botão por preset); embaixo, os presets do banco (seletor
+A..J, com um ponto colorido nos bancos que têm problema) e, ao tocar num preset, a lista de
+itens do mais grave ao mais leve e a tabela do que sai ao chamar o preset, com as linhas de
+cada item marcadas (#n).
+
+Três níveis: **PROVÁVEL ERRO** (vermelho), **ATENÇÃO** (amarelo) e **CONFERIR** (azul, pode ser
+de propósito). As regras, todas em `conAnalyze`:
+
+1. O mesmo aparelho troca de preset mais de uma vez na chamada (PC principal + PC extra +
+   DISPARA de footswitch). Números diferentes = provável erro; o mesmo número repetido = atenção.
+   Na GP-5/GP-50 o CC 0 conta como troca de preset.
+2. Um CC de efeito recebe valores diferentes na chamada (vale o último); repetido igual = conferir.
+3. O aparelho troca de preset DEPOIS de receber CCs (o preset novo desfaz os CCs).
+4. Comando da controladora disparado sozinho na chamada (navegação = provável erro).
+5. Pedal de expressão (extra EXP) e footswitch no mesmo CC.
+6. Dois footswitches do mesmo layer mandam o mesmo CC (os LEDs ficam trocados).
+7. Footswitch troca o preset do aparelho dentro do LIVE enquanto outros ligam efeitos dele,
+   ou chama de novo o preset do PC principal (conferir).
+8. Liga e desliga mandam a mesma coisa (STOMP), FX 1 = FX 2 (CONTROL), SPIN com as 3 posições iguais.
+9. Preset fora do que o aparelho aceita (Valeton acima de 99, ou além da lista de PCs do modelo).
+10. CC 0 / CC 32 mandado à mão (Bank Select solto) — quase sempre footswitch que ficou com o
+    CC 0 de fábrica. Os dois backups de `demos/` têm isso em todos os presets.
+11. Envio para um canal sem aparelho no MODO AMIGÁVEL quando outros canais têm (conferir).
+12. CC que não está na lista de CCs do aparelho (conferir).
+
+Usa as MESMAS mensagens do MONITOR (`monTimeline`, `monSw`, `monPcSeq`): mudou o disparo de um
+modo lá, a análise acompanha. Para isso o `monPcSeq` marca `lg` (número lógico do preset) no
+PC e no CC 0 da Valeton e `bs` no Bank Select gerado, e as linhas do `monTimeline` levam
+`kind` (`hdr`/`extra`/`fs`), `L` e `fs`. Regra nova = um `add(sev, título, texto, o que fazer,
+itens, linhas)` dentro do `conAnalyze`. A análise do backup inteiro fica guardada em
+`S.conCache` até abrir outro arquivo. Entre 721 e 1179 px os três botões de vista do topo ficam
+só com o ícone (senão o nome do arquivo passa por cima deles).
