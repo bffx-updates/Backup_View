@@ -8,19 +8,22 @@ texto do `/log` / `/diag` salvo da controladora (`.txt`). Nada sai do navegador.
 ## Uso (remodelagem de 12/dez/2026)
 
 Abra `index.html`, clique em **ABRIR BACKUP** (ou arraste o arquivo). A página
-abre no **Resumo**. À esquerda (no celular, na barra de baixo) ficam as 5 áreas:
+abre no **Painel**. À esquerda (no celular, na barra de baixo) ficam as 5 áreas:
 
 | Área | O que mostra |
 |---|---|
-| **Resumo** | Um cartão por pergunta: Saúde (veredito e a causa), Presets (quantos com conflito, agrupados pelo problema), Controladora (modelo, firmware e modo amigável), Arquivo e Última mudança. **COPIAR RESUMO** põe tudo em texto para mandar ao suporte. |
+| **Painel** | O estado do backup num relance: o veredito (quantos problemas e pontos de atenção, cada um abre o lugar certo), a controladora (modelo, firmware, modo amigável por perfil, data do backup), 4 indicadores (presets, presets com conflito, footswitches em uso, imagens e ícones), o **mapa de presets** (um botão por preset, com a cor do LED e o selo de gravidade), a saúde, os footswitches por modo, os canais MIDI em uso e os últimos movimentos. **COPIAR RESUMO** leva o texto para o suporte. |
 | **Presets** | Um seletor só (bancos, presets 1..6, com um ponto na cor da gravidade onde há conflito; layer 1/2 no cabeçalho) e três abas: **Visão geral** (o que sai na chamada — PC, canal com o aparelho e os extras à vista — e os footswitches; tocar num FS abre tudo o que ele manda em cada gesto), **MIDI** (a tabela do que sai na chamada, na ordem, e os gestos de cada FS — o antigo MONITOR) e **Conflitos** (o assistente de conflitos, ver abaixo). |
 | **Controladora** | A config global, só leitura, nos grupos do menu do editor: Hardware, Modo amigável (canais, perfis, aparelhos personalizados), Footswitches (FS GLOBAL, externos, pedal de expressão), Bancos (ligados, início automático, chamada de presets, combos), LEDs, Tela, Tempos e MIDI, Imagens e ícones (galeria com os presets que usam cada uma) e Todas as chaves. Substituiu o `index_completo.html`. |
 | **Saúde** | Um veredito só, juntando a chave `status` (na hora do backup) e a BLACKBOX do log (desde que ligou): a causa mais provável primeiro (o motivo do último reinício, lido do log de boot, e os diagnósticos graves), as perguntas (memória, Wi-Fi, travou, footswitches, sinal, memória de presets, erros) e, recolhidos, **Detalhes técnicos** (o antigo LOG VIEW avançado), o log de boot e os relatórios de aparelho USB. |
 | **Histórico** | Os últimos movimentos, do mais novo ao mais antigo, com filtro por tipo e origem; tocar num movimento de preset abre o preset. |
 
-Arquivo só de log (`.txt`) deixa ativas só Resumo e Saúde.
+Arquivo só de log (`.txt`) deixa ativas só Painel e Saúde.
 
-**Rotas** no `#` da URL, para o suporte mandar um link: `#resumo`,
+Com **PERFIS** do modo amigável ligados, o aparelho de cada canal é o do perfil do
+banco (o banco B pode ser de outro aparelho que o banco A).
+
+**Rotas** no `#` da URL, para o suporte mandar um link: `#resumo` (o Painel),
 `#presets/A3/midi`, `#presets/B1/conflitos`, `#controladora/bancos`, `#saude`,
 `#historico`. Uma rota aberta antes do arquivo vale assim que ele é carregado.
 
