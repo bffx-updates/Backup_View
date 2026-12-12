@@ -45,7 +45,7 @@ parâmetros internos da GP-5 (400+).
 | `build.mjs` | Regenera `data.js`. Rodar na raiz do repo: `node "Backup View/build.mjs"`. |
 
 A versão antiga com edição e EXPORTAR do `global_config` (`index_completo.html`)
-saiu da pasta em 12/dez/2026: está em `output/backup_view_backup/2026-12-12/`,
+saiu da pasta e do repo publicado em 12/dez/2026: está em `output/backup_view_backup/2026-12-12/`,
 junto com a página de antes da remodelagem.
 
 ## Quando regenerar / atualizar
