@@ -23,6 +23,7 @@ for (let id = 1; id <= meta.count; id++) {
 }
 
 const labels = await import(pathToFileURL(path.join(webApp, 'pedal_labels.js')).href);
+const values = await import(pathToFileURL(path.join(webApp, 'pedal_values.js')).href);
 const kemper = await import(pathToFileURL(path.join(webApp, 'kemper_nrpn.js')).href);
 const gp5 = await import(pathToFileURL(path.join(webApp, 'gp5_params.js')).href);
 const nano = await import(pathToFileURL(path.join(webApp, 'nano_cortex_cc.js')).href);
@@ -36,12 +37,21 @@ const groupsToPairs = (groups, prefix) => {
   return [...seen].sort((a, b) => a[0] - b[0]);
 };
 
+// CCs em que cada 127 ALTERNA o aparelho e o 0 não faz nada (`toggles` no pedal_values.js):
+// { chave de CC_LABELS: [ccs] }. Neles o STOMP manda 127 nos dois lados de propósito.
+const toggles = {};
+for (const [key, ccs] of Object.entries(labels.CC_LABELS)) {
+  const list = Object.keys(ccs).map(Number).filter((cc) => (values.pedalValueLabelsForKey(key, cc) || {}).toggles);
+  if (list.length) toggles[key] = list;
+}
+
 const out = {
   iconCount: meta.count,
   colorIconIds: meta.color_ids || [],
   icons,
   PC_LABELS: labels.PC_LABELS,
   CC_LABELS: labels.CC_LABELS,
+  CC_TOGGLES: toggles,
   KEMPER_NRPN: kemper.KEMPER_NRPN_CCS.map((e) => [e.value, e.label]),
   GP5_PARAMS: gp5.GP5_EFFECT_PARAMS.map((e) => [e.value, e.label]),
   NANO_PARAMS: groupsToPairs(nano.NANO_CORTEX_CC_GROUPS, 'Nano · '),

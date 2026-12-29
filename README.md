@@ -173,11 +173,14 @@ de propósito). As regras, todas em `conAnalyze`:
 2. Um CC de efeito recebe valores diferentes na chamada (vale o último); repetido igual = conferir.
 3. O aparelho troca de preset DEPOIS de receber CCs (o preset novo desfaz os CCs).
 4. Comando da controladora disparado sozinho na chamada (navegação = provável erro).
+   SysEx (152) não entra: é mensagem para o aparelho.
 5. Pedal de expressão (extra EXP) e footswitch no mesmo CC.
 6. Dois footswitches do mesmo layer mandam o mesmo CC (os LEDs ficam trocados).
 7. Footswitch troca o preset do aparelho dentro do LIVE enquanto outros ligam efeitos dele,
    ou chama de novo o preset do PC principal (conferir).
 8. Liga e desliga mandam a mesma coisa (STOMP), FX 1 = FX 2 (CONTROL), SPIN com as 3 posições iguais.
+   SysEx não entra: a mesma mensagem nos dois lados chama um tipo ou um slot.
+   O CC que só alterna (`CC_TOGGLES` do `data.js`, 127 nos dois lados) também não.
 9. Preset fora do que o aparelho aceita (Valeton acima de 99, ou além da lista de PCs do modelo).
 10. CC 0 / CC 32 mandado à mão (Bank Select solto) — quase sempre footswitch que ficou com o
     CC 0 de fábrica. Os dois backups de `demos/` têm isso em todos os presets.
@@ -191,3 +194,8 @@ PC e no CC 0 da Valeton e `bs` no Bank Select gerado, e as linhas do `monTimelin
 itens, linhas)` dentro do `conAnalyze`. A análise do backup inteiro fica guardada em
 `S.conCache` até abrir outro arquivo. Entre 721 e 1179 px os três botões de vista do topo ficam
 só com o ícone (senão o nome do arquivo passa por cima deles).
+
+## Diagnóstico de conexão (23/dez/2026)
+
+Backup com a chave `connection_log` (editor de 23/dez/2026 em diante) ganha em Saúde o bloco
+**Diagnóstico de conexão**: o texto do COPIAR DIAGNÓSTICO do app, como veio.
